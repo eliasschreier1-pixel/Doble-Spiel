@@ -38,6 +38,7 @@ void showNumbers(const unsigned int *numbers, unsigned int len)
 int main(int argc, char *argv[])
 {
     int exitCode = EXIT_FAILURE;
+    srand(time(NULL));
 
     if(argc != 2)
     {

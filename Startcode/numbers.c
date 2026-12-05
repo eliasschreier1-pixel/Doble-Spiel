@@ -14,45 +14,7 @@
 // Returns len random numbers between 1 and 2x len in random order which are all different, except for two entries.
 // Returns NULL on errors. Use your implementation of the binary search tree to check for possible duplicates while
 // creating random numbers.
-unsigned int *createNumbers(unsigned int len)
-{
-  srand(time(NULL));
-  if(len == 0){
-    return NULL;
-  }
-  //Speicher Anlegen
-  unsigned int *randomNumbers = malloc(len * sizeof(unsigned int));
-  if(randomNumbers == NULL){ //Überprüfen ob es geklappt hat
-    return NULL;
-  }
-  //Random Zahlen erstellen und überprüfen ob jede nur einmal vorkommt
-  for(unsigned int i = 0; i < len; i++){
-    unsigned int duplicateFound = 1;
-    unsigned int numbers;
-    while(duplicateFound == 1){
-      duplicateFound = 0;
-      numbers = (rand() % (2 * len)) + 1;
-      for(unsigned int j = 0; j < i; j++){
-        if(randomNumbers[j] == numbers){
-          duplicateFound = 1;
-          break;
-        }
-      }      
-    }
-    randomNumbers[i] = numbers;
-  }
 
-   //Eine Zahl aussuchen und dann Duplizieren und wieder an irgendeiner stelle einfügen
-  unsigned int indexToDuplicate = rand() % len;
-  unsigned int temp = randomNumbers[indexToDuplicate];
-  unsigned int indexToPlace = indexToDuplicate;
-  while(indexToDuplicate == indexToPlace){
-    indexToPlace = rand() % len;
-  }
-  randomNumbers[indexToPlace] = temp;
-
-  return randomNumbers;
-}
 //Vergleichsfunktion um zu überprüfen welche Zahl doppelt vor kommt
 int compareNumbers(const void *a, const void *b){
   const unsigned int *numA = (const unsigned int *)a;
@@ -70,10 +32,52 @@ int compareNumbers(const void *a, const void *b){
 
 
 
+unsigned int *createNumbers(unsigned int len)
+{
+  if(len < 2){
+    return NULL;
+  }
+  //Speicher Anlegen
+  unsigned int *randomNumbers = malloc(len * sizeof(unsigned int));
+  if(randomNumbers == NULL){ //Überprüfen ob es geklappt hat
+    return NULL;
+  }
+  TreeNode *root = NULL;
+  //Random Zahlen erstellen und überprüfen ob jede nur einmal vorkommt
+  for(unsigned int i = 0; i < len; i++){
+    unsigned int duplicateFound = 1;
+    unsigned int numbers;
+    while(duplicateFound == 1){
+      duplicateFound = 0;
+      numbers = (rand() % (2 * len)) + 1;
+      int isDuplicate = 0;
+      root = addToTree(root, &numbers, sizeof(unsigned int), compareNumbers, &isDuplicate);  
+      if(isDuplicate == 1){
+        duplicateFound = 1;
+      }   
+    }
+    randomNumbers[i] = numbers;
+  }
+
+   //Eine Zahl aussuchen und dann Duplizieren und wieder an irgendeiner stelle einfügen
+  unsigned int indexToDuplicate = rand() % len;
+  unsigned int temp = randomNumbers[indexToDuplicate];
+  unsigned int indexToPlace = indexToDuplicate;
+  while(indexToDuplicate == indexToPlace){
+    indexToPlace = rand() % len;
+  }
+  randomNumbers[indexToPlace] = temp;
+  clearTree(root);
+  return randomNumbers;
+}
+
+
+
+
 // Returns only the only number in numbers which is present twice. Returns zero on errors.
 unsigned int getDuplicate(const unsigned int numbers[], unsigned int len)
 {
-  if(numbers == 0 || len == 0){
+  if(numbers == NULL || len < 0){
     return 0;
   }
   unsigned int *sortNumbers = malloc(len * sizeof(unsigned int));
