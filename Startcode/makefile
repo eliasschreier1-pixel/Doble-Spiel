@@ -1,5 +1,6 @@
 CC = gcc
-FLAGS = -g -Wall -lm
+CFLAGS = -g -Wall
+LDFLAGS = -lm
 
 ifeq ($(OS),Windows_NT)
 	include makefile_windows.variables
@@ -27,10 +28,10 @@ doble_initial:
 program_obj_files = stack.o bintree.o numbers.o timer.o highscore.o
 
 doble : main.o $(program_obj_files)
-	$(CC) $(FLAGS) $^ -o doble
+	$(CC) $(CFLAGS) $^ -o doble $(LDFLAGS)
 
 $(program_obj_files): %.o: %.c
-	$(CC) -c $(FLAGS) $^ -o $@
+	$(CC) -c $(CFLAGS) $^ -o $@
 
 
 
@@ -38,15 +39,20 @@ $(program_obj_files): %.o: %.c
 # Unit Tests
 # --------------------------
 test_stack: stack.o test_stack.c $(unityfolder)/unity.c
-	$(CC) $(FLAGS) -I$(unityfolder) -o runtest_stack test_stack.c stack.o $(unityfolder)/unity.c
+	$(CC) $(CFLAGS) -I$(unityfolder) -o runtest_stack test_stack.c stack.o $(unityfolder)/unity.c $(LDFLAGS)
+
+test_numbers: numbers.o bintree.o stack.o test_numbers.c $(unityfolder)/unity.c
+	$(CC) $(CFLAGS) -I$(unityfolder) -o runtest_numbers test_numbers.c numbers.o bintree.o stack.o $(unityfolder)/unity.c $(LDFLAGS)
 	
 
 # --------------------------
 # Clean
 # --------------------------
+.PHONY: clean test_stack test_numbers test
+
 clean:
 ifeq ($(OS),Windows_NT)
-	del /f *.o doble
+	del /f *.o doble.exe runtest_stack.exe runtest_numbers.exe
 else
-	rm -f *.o doble
+	rm -f *.o doble runtest_stack runtest_numbers
 endif

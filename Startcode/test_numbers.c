@@ -3,7 +3,7 @@
 
 #include <stdlib.h>
 
-int compareNumbers(const void *a, const void *b){
+static int compareNumbers(const void *a, const void *b){
   const unsigned int *numA = (const unsigned int *)a;
   const unsigned int *numB = (const unsigned int *)b;
   if(*numA < *numB){
