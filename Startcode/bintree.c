@@ -14,34 +14,85 @@ TreeNode *addToTree(TreeNode *root, const void *data, size_t dataSize, CompareFc
 {
     if(root == NULL)
     {
-        TreeNode *newRoot = (TreeNode*) calloc(1, sizeof(TreeNode)); //erstellt neuen Knoten inkl. Speicher
-        if(newRoot == 0){
+        TreeNode *newNode = calloc(1, sizeof(TreeNode)); //erstellt neuen Knoten inkl. Speicher
+        if(newNode == NULL){
             return NULL;
         }
 
-        size_t *dataCpy = (size_t*) calloc(1, sizeof(dataSize)); //erstellt neuen Speicher für Daten; Falls Fehler wird Knoten wieder freigegeben
+        void *dataCpy = calloc(1, dataSize); //erstellt neuen Speicher für Daten; Falls Fehler wird Knoten wieder freigegeben
         if(dataCpy == NULL){
-            free(newRoot);
+            free(newNode);
             return NULL;
         }
 
-        memcpy(dataCpy, data, sizeof(dataSize)); //Kopiert Daten in den neuen Datenspeicher
+        memcpy(dataCpy, data, dataSize); //Kopiert Daten in den neuen Datenspeicher
 
-        newRoot->data; //Hängt Data an, sonst verloren
+        newNode->data = dataCpy; //Hängt Data an, sonst verloren
 
-        if(isDuplicate != 0){
-            isDuplicate = 0;
+        if(isDuplicate != NULL){
+            *isDuplicate = 0;
         }
 
-        return newRoot;
+        return newNode;
     }
+
+    int cmp = compareFct(data, root->data);
+    if(cmp < 0)
+    {
+        root->left = addToTree(root->left, data, dataSize, compareFct, isDuplicate);
+    }
+    else if (cmp > 0)
+    {
+        root->right = addToTree(root->right, data, dataSize, compareFct, isDuplicate);
+    }
+    else
+    {
+        if(isDuplicate != NULL){
+            *isDuplicate = 1;
+        }
+    }
+    return root;
 }
 
 // Iterates over the tree given by root. Follows the usage of strtok. If tree is NULL, the next entry of the last tree given is returned in ordering direction.
 // Use your implementation of a stack to organize the iterator. Push the root node and all left nodes first. On returning the next element,
 // push the top node and push all its left nodes.
+
+static StackNode *pushLeft(StackNode *stack, TreeNode *node)
+{
+    while(node != NULL)
+    {
+        stack = push(stack, node);
+
+        node = node->left;
+    }
+    return stack;
+}
+
+
 void *nextTreeData(TreeNode *root)
 {
+    static StackNode *stack = NULL;
+
+    if(root != NULL)
+    {
+        clearStack(stack);
+        stack = NULL;
+
+        stack = pushLeft(stack, root);
+    }
+
+    if(stack == NULL){
+        return NULL;
+    }
+
+    TreeNode* node = top(stack);
+
+    stack = pop(stack);
+
+    stack = pushLeft(stack, node->right);
+
+    return node->data;
 
 }
 
